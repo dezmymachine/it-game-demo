@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interactive IT Department Tour</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Comic Sans MS', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #87CEEB;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Animated background elements */
+    .game-world {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .clouds {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+    }
+
+    .cloud {
+      position: absolute;
+      background: white;
+      border-radius: 100px;
+      opacity: 0.8;
+      animation: float 20s infinite ease-in-out;
+    }
+
+    .cloud:before,
+    .cloud:after {
+      content: '';
+      position: absolute;
+      background: white;
+      border-radius: 100px;
+    }
+
+    .cloud1 {
+      width: 100px;
+      height: 40px;
+      top: 10%;
+      left: -100px;
+      animation: drift 30s infinite linear;
+    }
+
+    .cloud1:before {
+      width: 50px;
+      height: 50px;
+      top: -25px;
+      left: 10px;
+    }
+
+    .cloud1:after {
+      width: 60px;
+      height: 40px;
+      top: -15px;
+      right: 10px;
+    }
+
+    .cloud2 {
+      width: 120px;
+      height: 50px;
+      top: 25%;
+      left: -120px;
+      animation: drift 40s infinite linear 5s;
+    }
+
+    .cloud2:before {
+      width: 60px;
+      height: 60px;
+      top: -30px;
+      left: 15px;
+    }
+
+    .cloud2:after {
+      width: 70px;
+      height: 50px;
+      top: -20px;
+      right: 15px;
+    }
+
+    .cloud3 {
+      width: 90px;
+      height: 35px;
+      top: 60%;
+      left: -90px;
+      animation: drift 35s infinite linear 10s;
+    }
+
+    .cloud3:before {
+      width: 45px;
+      height: 45px;
+      top: -20px;
+      left: 12px;
+    }
+
+    .cloud3:after {
+      width: 55px;
+      height: 35px;
+      top: -15px;
+      right: 12px;
+    }
+
+    @keyframes drift {
+      0% {
+        left: -150px;
+      }
+
+      100% {
+        left: 110%;
+      }
+    }
+
+    @keyframes float {
+
+      0%,
+      100% {
+        transform: translateY(0px);
+      }
+
+      50% {
+        transform: translateY(-20px);
+      }
+    }
+
+    /* Ground */
+    .ground {
+      position: absolute;
+      bottom: 0;
+      width: 100%;
+      height: 120px;
+      background: linear-gradient(to bottom, #90EE90 0%, #228B22 100%);
+      border-top: 5px solid #2F4F2F;
+    }
+
+    .grass {
+      position: absolute;
+      bottom: 115px;
+      width: 100%;
+      height: 20px;
+    }
+
+    .grass-blade {
+      position: absolute;
+      width: 0;
+      height: 0;
+      border-left: 3px solid transparent;
+      border-right: 3px solid transparent;
+      border-bottom: 15px solid #228B22;
+      animation: sway 2s infinite ease-in-out;
+    }
+
+    @keyframes sway {
+
+      0%,
+      100% {
+        transform: rotate(-2deg);
+      }
+
+      50% {
+        transform: rotate(2deg);
+      }
+    }
+
+    /* Trees */
+    .tree {
+      position: absolute;
+      bottom: 120px;
+    }
+
+    .tree-trunk {
+      width: 20px;
+      height: 60px;
+      background: #8B4513;
+      margin: 0 auto;
+      border-radius: 3px;
+    }
+
+    .tree-leaves {
+      width: 80px;
+      height: 80px;
+      background: #228B22;
+      border-radius: 50%;
+      margin: -40px auto 0;
+      position: relative;
+    }
+
+    .tree-leaves:before,
+    .tree-leaves:after {
+      content: '';
+      position: absolute;
+      width: 60px;
+      height: 60px;
+      background: #228B22;
+      border-radius: 50%;
+    }
+
+    .tree-leaves:before {
+      left: -20px;
+      top: 10px;
+    }
+
+    .tree-leaves:after {
+      right: -20px;
+      top: 10px;
+    }
+
+    .tree1 {
+      left: 5%;
+    }
+
+    .tree2 {
+      left: 85%;
+    }
+
+    .tree3 {
+      left: 92%;
+      display: none;
+    }
+
+    @media (min-width: 768px) {
+      .tree3 {
+        display: block;
+      }
+    }
+
+    /* Building in background */
+    .building {
+      position: absolute;
+      bottom: 120px;
+      right: 10%;
+      width: 120px;
+      height: 180px;
+      background: linear-gradient(to right, #4A90E2 0%, #357ABD 100%);
+      border-radius: 5px 5px 0 0;
+      box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .window {
+      position: absolute;
+      width: 20px;
+      height: 25px;
+      background: #FFF59D;
+      border: 2px solid #357ABD;
+      border-radius: 2px;
+      animation: blink 4s infinite;
+    }
+
+    @keyframes blink {
+
+      0%,
+      90%,
+      100% {
+        background: #FFF59D;
+      }
+
+      95% {
+        background: #357ABD;
+      }
+    }
+
+    .window1 {
+      top: 20px;
+      left: 15px;
+    }
+
+    .window2 {
+      top: 20px;
+      right: 15px;
+    }
+
+    .window3 {
+      top: 60px;
+      left: 15px;
+      animation-delay: 1s;
+    }
+
+    .window4 {
+      top: 60px;
+      right: 15px;
+      animation-delay: 2s;
+    }
+
+    .window5 {
+      top: 100px;
+      left: 15px;
+      animation-delay: 1.5s;
+    }
+
+    .window6 {
+      top: 100px;
+      right: 15px;
+      animation-delay: 0.5s;
+    }
+
+    .roof {
+      position: absolute;
+      top: -30px;
+      left: -10px;
+      width: 0;
+      height: 0;
+      border-left: 70px solid transparent;
+      border-right: 70px solid transparent;
+      border-bottom: 40px solid #2C5F8D;
+    }
+
+    /* Birds */
+    .bird {
+      position: absolute;
+      width: 20px;
+      height: 2px;
+      background: #333;
+      animation: fly 15s infinite linear;
+    }
+
+    .bird:before {
+      content: '';
+      position: absolute;
+      width: 20px;
+      height: 2px;
+      background: #333;
+      left: -10px;
+      transform: rotate(-20deg);
+      transform-origin: right;
+    }
+
+    .bird1 {
+      top: 15%;
+      left: -30px;
+      animation-duration: 20s;
+    }
+
+    .bird2 {
+      top: 20%;
+      left: -30px;
+      animation-duration: 25s;
+      animation-delay: 5s;
+    }
+
+    @keyframes fly {
+      0% {
+        left: -30px;
+      }
+
+      100% {
+        left: 110%;
+      }
+    }
+
+    /* Main container */
+    .container {
+      position: relative;
+      z-index: 10;
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 40px 20px;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .screen {
+      display: none;
+      animation: fadeIn 0.5s ease-in;
+      width: 100%;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Card with game aesthetic */
+    .card {
+      background: linear-gradient(135deg, #FFE5B4 0%, #FFDAB9 100%);
+      border-radius: 30px;
+      padding: 50px 40px;
+      box-shadow:
+        0 10px 0 #CD853F,
+        0 15px 30px rgba(0, 0, 0, 0.3),
+        inset 0 -3px 10px rgba(205, 133, 63, 0.3);
+      text-align: center;
+      border: 5px solid #DEB887;
+      position: relative;
+    }
+
+    .card:before {
+      content: '⭐';
+      position: absolute;
+      top: 15px;
+      left: 15px;
+      font-size: 1.5em;
+      animation: spin 3s linear infinite;
+    }
+
+    .card:after {
+      content: '⭐';
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      font-size: 1.5em;
+      animation: spin 3s linear infinite reverse;
+    }
+
+    @keyframes spin {
+      0% {
+        transform: rotate(0deg);
+      }
+
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+
+    h1 {
+      color: #FF6B6B;
+      font-size: 2.8em;
+      margin-bottom: 20px;
+      font-weight: 900;
+      text-shadow: 3px 3px 0 #FFD93D, 5px 5px 10px rgba(0, 0, 0, 0.2);
+      letter-spacing: 2px;
+    }
+
+    h2 {
+      color: #4ECDC4;
+      font-size: 2.3em;
+      margin-bottom: 15px;
+      font-weight: 800;
+      text-shadow: 2px 2px 0 #FFD93D, 4px 4px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    h3 {
+      margin: 0;
+      font-size: 1.3em;
+      text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
+    }
+
+    p {
+      color: #2C3E50;
+      font-size: 1.2em;
+      line-height: 1.8;
+      margin-bottom: 30px;
+      font-weight: 600;
+    }
+
+    .icon {
+      font-size: 5em;
+      margin-bottom: 20px;
+      display: inline-block;
+      animation: bounce 2s infinite;
+      filter: drop-shadow(3px 3px 5px rgba(0, 0, 0, 0.3));
+    }
+
+    @keyframes bounce {
+
+      0%,
+      20%,
+      50%,
+      80%,
+      100% {
+        transform: translateY(0);
+      }
+
+      40% {
+        transform: translateY(-20px);
+      }
+
+      60% {
+        transform: translateY(-10px);
+      }
+    }
+
+    /* Game-style buttons */
+    .btn {
+      background: linear-gradient(to bottom, #FF6B6B 0%, #EE5A6F 100%);
+      color: white;
+      border: 4px solid #C44569;
+      padding: 18px 45px;
+      font-size: 1.2em;
+      border-radius: 15px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-weight: 900;
+      margin: 5px;
+      text-transform: uppercase;
+      box-shadow:
+        0 6px 0 #C44569,
+        0 8px 15px rgba(0, 0, 0, 0.3);
+      position: relative;
+      top: 0;
+      text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+    }
+
+    .btn:hover {
+      transform: scale(1.05);
+      box-shadow:
+        0 6px 0 #C44569,
+        0 10px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .btn:active {
+      top: 4px;
+      box-shadow:
+        0 2px 0 #C44569,
+        0 4px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-secondary {
+      background: linear-gradient(to bottom, #A8E6CF 0%, #7FCFA4 100%);
+      border-color: #56C596;
+      box-shadow:
+        0 6px 0 #56C596,
+        0 8px 15px rgba(0, 0, 0, 0.3);
+    }
+
+    .btn-secondary:hover {
+      box-shadow:
+        0 6px 0 #56C596,
+        0 10px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .btn-secondary:active {
+      box-shadow:
+        0 2px 0 #56C596,
+        0 4px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    .navigation {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-top: 30px;
+      flex-wrap: wrap;
+    }
+
+    .progress {
+      margin-top: 25px;
+      color: #FF6B6B;
+      font-weight: 900;
+      font-size: 1.3em;
+      text-shadow: 2px 2px 0 #FFD93D;
+      background: white;
+      display: inline-block;
+      padding: 10px 30px;
+      border-radius: 25px;
+      border: 3px solid #FF6B6B;
+    }
+
+    /* Department cards */
+    .dept-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 25px;
+      margin-top: 30px;
+    }
+
+    .dept-card {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 35px 20px;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: transform 0.3s, box-shadow 0.3s;
+      text-align: center;
+      border: 5px solid #5568D3;
+      box-shadow:
+        0 8px 0 #5568D3,
+        0 12px 25px rgba(0, 0, 0, 0.3);
+      position: relative;
+      top: 0;
+    }
+
+    .dept-card:hover {
+      transform: translateY(-8px) scale(1.05);
+      box-shadow:
+        0 12px 0 #5568D3,
+        0 18px 35px rgba(0, 0, 0, 0.4);
+    }
+
+    .dept-card:active {
+      top: 4px;
+      box-shadow:
+        0 4px 0 #5568D3,
+        0 8px 15px rgba(0, 0, 0, 0.3);
+    }
+
+    .dept-card .icon {
+      font-size: 4em;
+      margin-bottom: 15px;
+    }
+
+    .dept-card p {
+      font-size: 1em;
+      color: rgba(255, 255, 255, 0.95);
+      margin: 0;
+      font-weight: 700;
+    }
+
+    /* Chat Interface Styles */
+    .chat-container {
+      display: flex;
+      align-items: flex-start;
+      padding: 20px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .avatar-container {
+      flex-shrink: 0;
+      margin-right: 20px;
+      position: relative;
+    }
+
+    .among-us-avatar {
+      width: 120px;
+      height: 150px;
+      position: relative;
+      animation: idle 3s infinite ease-in-out;
+    }
+
+    @keyframes idle {
+
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-5px);
+      }
+    }
+
+    .avatar-body {
+      width: 100px;
+      height: 120px;
+      background: #3E92CC;
+      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+      position: absolute;
+      top: 30px;
+      left: 10px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    }
+
+    .visor {
+      width: 80px;
+      height: 40px;
+      background: #C5E4FF;
+      border-radius: 50%;
+      position: absolute;
+      top: 50px;
+      left: 20px;
+      border: 3px solid #3E92CC;
+      overflow: hidden;
+    }
+
+    .visor::before {
+      content: '';
+      position: absolute;
+      width: 15px;
+      height: 15px;
+      background: white;
+      border-radius: 50%;
+      top: 8px;
+      left: 15px;
+      animation: blink 4s infinite;
+    }
+
+    .visor::after {
+      content: '';
+      position: absolute;
+      width: 15px;
+      height: 15px;
+      background: white;
+      border-radius: 50%;
+      top: 8px;
+      right: 15px;
+      animation: blink 4s infinite 0.2s;
+    }
+
+    .legs {
+      width: 60px;
+      height: 30px;
+      background: #3E92CC;
+      position: absolute;
+      bottom: 0;
+      left: 30px;
+      border-radius: 0 0 50% 50%;
+    }
+
+    .chat-bubble {
+      background: white;
+      border-radius: 20px;
+      padding: 25px;
+      position: relative;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      max-width: 600px;
+      flex-grow: 1;
+    }
+
+    .chat-bubble::before {
+      content: '';
+      position: absolute;
+      left: -20px;
+      top: 30px;
+      border-width: 10px;
+      border-style: solid;
+      border-color: transparent white transparent transparent;
+    }
+
+    .chat-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 15px;
+      border-bottom: 1px solid #eee;
+      padding-bottom: 10px;
+    }
+
+    .chat-icon {
+      font-size: 2em;
+      margin-right: 15px;
+    }
+
+    .chat-title {
+      font-size: 1.5em;
+      color: #333;
+      margin: 0;
+    }
+
+    .chat-content {
+      color: #555;
+      font-size: 1.1em;
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+
+    .chat-progress {
+      display: inline-block;
+      background: #f0f0f0;
+      color: #333;
+      padding: 8px 15px;
+      border-radius: 20px;
+      font-weight: bold;
+      margin-bottom: 15px;
+    }
+
+    .chat-navigation {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 15px;
+    }
+
+    .chat-btn {
+      background: #4ECDC4;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: all 0.3s;
+      box-shadow: 0 3px 5px rgba(0, 0, 0, 0.1);
+    }
+
+    .chat-btn:hover {
+      background: #3DBDB4;
+      transform: translateY(-2px);
+      box-shadow: 0 5px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .chat-btn:active {
+      transform: translateY(0);
+      box-shadow: 0 2px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .chat-btn.prev {
+      background: #FFB6B9;
+    }
+
+    .chat-btn.prev:hover {
+      background: #FFA6A9;
+    }
+
+    .chat-btn.exit {
+      background: #FFD166;
+    }
+
+    .chat-btn.exit:hover {
+      background: #FFC156;
+    }
+
+    .chat-btn.next {
+      background: #06D6A0;
+    }
+
+    .chat-btn.next:hover {
+      background: #05C690;
+    }
+
+    .chat-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .modal {
+      position: relative;
+      animation: popIn 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    }
+
+    @keyframes popIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.3) rotate(-10deg);
+      }
+
+      100% {
+        opacity: 1;
+        transform: scale(1) rotate(0deg);
+      }
+    }
+
+    .completion-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, #FFD93D 0%, #FFA500 100%);
+      color: #8B4513;
+      padding: 15px 35px;
+      border-radius: 30px;
+      margin: 25px 0;
+      font-weight: 900;
+      font-size: 1.3em;
+      border: 4px solid #FF8C00;
+      box-shadow: 0 5px 0 #FF8C00, 0 8px 20px rgba(0, 0, 0, 0.3);
+      animation: wiggle 1s infinite;
+      text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.5);
+    }
+
+    @keyframes wiggle {
+
+      0%,
+      100% {
+        transform: rotate(-3deg);
+      }
+
+      50% {
+        transform: rotate(3deg);
+      }
+    }
+
+    /* Confetti effect */
+    .confetti {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      background: #FFD93D;
+      position: absolute;
+      animation: confetti-fall 3s linear infinite;
+    }
+
+    @keyframes confetti-fall {
+      0% {
+        top: -10%;
+        opacity: 1;
+      }
+
+      100% {
+        top: 100%;
+        opacity: 0;
+      }
+    }
+
+    /* Music toggle */
+    .music-toggle {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      width: 50px;
+      height: 50px;
+      background: #FF6B6B;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+      z-index: 100;
+      transition: all 0.3s;
+    }
+
+    .music-toggle:hover {
+      transform: scale(1.1);
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    .music-toggle::before {
+      content: '🔊';
+      font-size: 24px;
+    }
+
+    .music-toggle.muted::before {
+      content: '🔇';
+    }
+
+    @media (max-width: 600px) {
+      .card {
+        padding: 40px 25px;
+      }
+
+      h1 {
+        font-size: 2.2em;
+      }
+
+      h2 {
+        font-size: 1.8em;
+      }
+
+      .btn {
+        padding: 15px 35px;
+        font-size: 1em;
+      }
+
+      .building {
+        width: 80px;
+        height: 120px;
+      }
+
+      .window {
+        width: 15px;
+        height: 18px;
+      }
+
+      .chat-container {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .avatar-container {
+        margin-right: 0;
+        margin-bottom: 20px;
+      }
+
+      .chat-bubble::before {
+        content: '';
+        position: absolute;
+        top: -20px;
+        left: 30px;
+        border-width: 10px;
+        border-style: solid;
+        border-color: transparent transparent white transparent;
+      }
+
+      .among-us-avatar {
+        width: 80px;
+        height: 100px;
+      }
+
+      .avatar-body {
+        width: 70px;
+        height: 80px;
+        top: 20px;
+        left: 5px;
+      }
+
+      .visor {
+        width: 60px;
+        height: 30px;
+        top: 35px;
+        left: 10px;
+      }
+
+      .legs {
+        width: 40px;
+        height: 20px;
+        left: 20px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Animated game world background -->
+  <div class="game-world">
+    <div class="clouds">
+      <div class="cloud cloud1"></div>
+      <div class="cloud cloud2"></div>
+      <div class="cloud cloud3"></div>
+    </div>
+
+    <div class="bird bird1"></div>
+    <div class="bird bird2"></div>
+
+    <div class="building">
+      <div class="roof"></div>
+      <div class="window window1"></div>
+      <div class="window window2"></div>
+      <div class="window window3"></div>
+      <div class="window window4"></div>
+      <div class="window window5"></div>
+      <div class="window window6"></div>
+    </div>
+
+    <div class="tree tree1">
+      <div class="tree-leaves"></div>
+      <div class="tree-trunk"></div>
+    </div>
+
+    <div class="tree tree2">
+      <div class="tree-leaves"></div>
+      <div class="tree-trunk"></div>
+    </div>
+
+    <div class="tree tree3">
+      <div class="tree-leaves"></div>
+      <div class="tree-trunk"></div>
+    </div>
+
+    <div class="grass"></div>
+    <div class="ground"></div>
+  </div>
+
+  <div class="container">
+    <!-- Welcome Screen -->
+    <div id="welcomeScreen" class="screen active">
+      <div class="card">
+        <div class="icon">🏢</div>
+        <h1>Welcome to IT World!</h1>
+        <p>Explore our IT departments and learn about the amazing work we do to keep everything running smoothly. Each
+          interactive tour will guide you through responsibilities, tools, and why each department matters.</p>
+        <button class="btn" onclick="showDepartmentSelection()">Start Adventure! 🚀</button>
+      </div>
+    </div>
+
+    <!-- Department Selection Screen -->
+    <div id="departmentScreen" class="screen">
+      <div class="card">
+        <h2>Choose Your Department!</h2>
+        <p>Select a department to begin your interactive tour</p>
+        <div class="dept-list">
+          <div class="dept-card" onclick="startTour('cybersecurity')">
+            <div class="icon">🔒</div>
+            <h3>Cybersecurity</h3>
+            <p>Protecting digital assets</p>
+          </div>
+          <div class="dept-card" onclick="startTour('database')">
+            <div class="icon">💾</div>
+            <h3>Database Admin</h3>
+            <p>Managing data infrastructure</p>
+          </div>
+          <div class="dept-card" onclick="startTour('support')">
+            <div class="icon">🎧</div>
+            <h3>IT Support</h3>
+            <p>Helping users succeed</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tour Screen with Chat Interface -->
+    <div id="tourScreen" class="screen">
+      <div class="chat-container modal">
+        <div class="avatar-container">
+          <div class="among-us-avatar">
+            <div class="avatar-body"></div>
+            <div class="visor"></div>
+            <div class="legs"></div>
+          </div>
+        </div>
+        <div class="chat-bubble">
+          <div class="chat-header">
+            <div class="chat-icon" id="slideIcon">🔒</div>
+            <h3 class="chat-title" id="slideTitle">Loading...</h3>
+          </div>
+          <div class="chat-content" id="slideText">Please wait...</div>
+          <div class="chat-progress" id="progress">1 / 5</div>
+          <div class="chat-navigation">
+            <button class="chat-btn prev" id="prevBtn" onclick="previousSlide()">← Previous</button>
+            <button class="chat-btn exit" onclick="exitTour()">Exit Tour</button>
+            <button class="chat-btn next" id="nextBtn" onclick="nextSlide()">Next →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Completion Screen -->
+    <div id="completionScreen" class="screen">
+      <div class="card">
+        <div class="icon">🎉</div>
+        <h2>Mission Complete!</h2>
+        <div class="completion-badge">⭐ Department Expert ⭐</div>
+        <p id="completionText">Congratulations! You've completed the tour.</p>
+        <div class="navigation">
+          <button class="btn" onclick="showDepartmentSelection()">Explore More! 🗺️</button>
+          <button class="btn btn-secondary" onclick="showWelcome()">Home 🏠</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Music Toggle Button -->
+  <div class="music-toggle" id="musicToggle" onclick="toggleMusic()"></div>
+
+  <!-- Background Music -->
+  <audio id="bgMusic" loop>
+    <source src="https://assets.mixkit.co/music/preview/mixkit-game-level-music-689.mp3" type="audio/mpeg">
+    Your browser does not support the audio element.
+  </audio>
+
+  <script>
+    // Add grass blades dynamically
+    const grassContainer = document.querySelector('.grass');
+    for (let i = 0; i < 50; i++) {
+      const blade = document.createElement('div');
+      blade.className = 'grass-blade';
+      blade.style.left = `${Math.random() * 100}%`;
+      blade.style.animationDelay = `${Math.random() * 2}s`;
+      grassContainer.appendChild(blade);
+    }
+
+    // Department data
+    const departments = {
+      cybersecurity: {
+        name: "Cybersecurity",
+        icon: "🔒",
+        slides: [
+          {
+            icon: "🛡️",
+            title: "What We Do",
+            text: "The Cybersecurity team protects digital assets and ensures organizational safety from threats. We monitor systems 24/7, respond to incidents, and implement security measures to keep data safe."
+          },
+          {
+            icon: "⚠️",
+            title: "Why It Matters",
+            text: "Cybersecurity keeps operations stable and prevents data breaches that could harm the organization. A single breach can cost millions and damage trust with customers and partners."
+          },
+          {
+            icon: "🔧",
+            title: "Tools We Use",
+            text: "We leverage firewalls, SIEM systems, encryption tools, and monitoring dashboards. These technologies help us detect threats early and respond quickly to protect the organization."
+          },
+          {
+            icon: "👥",
+            title: "Our Team",
+            text: "Our team includes security analysts, penetration testers, and incident responders. Together, we work around the clock to identify vulnerabilities and strengthen our defenses."
+          },
+          {
+            icon: "🎯",
+            title: "Our Mission",
+            text: "We're committed to creating a secure digital environment where everyone can work confidently. Security isn't just technology—it's about protecting people and empowering the organization to thrive."
+          }
+        ],
+        summary: "You now understand how Cybersecurity protects our organization from digital threats and keeps our data safe!"
+      },
+      database: {
+        name: "Database Administration",
+        icon: "💾",
+        slides: [
+          {
+            icon: "🗄️",
+            title: "What We Do",
+            text: "Database Administrators manage and maintain the organization's data infrastructure. We ensure databases run efficiently, data is backed up safely, and information is accessible when needed."
+          },
+          {
+            icon: "📊",
+            title: "Why It Matters",
+            text: "Data is the lifeblood of modern organizations. Without properly managed databases, critical information could be lost, corrupted, or inaccessible, bringing operations to a halt."
+          },
+          {
+            icon: "⚙️",
+            title: "Tools We Use",
+            text: "We work with SQL Server, PostgreSQL, MongoDB, and Oracle databases. Our toolkit includes backup systems, performance monitoring tools, and database optimization software."
+          },
+          {
+            icon: "🔍",
+            title: "Performance & Optimization",
+            text: "We constantly monitor database performance, optimize queries, and fine-tune configurations. This ensures applications run smoothly and users get fast, reliable access to data."
+          },
+          {
+            icon: "💪",
+            title: "Our Commitment",
+            text: "We're dedicated to maintaining robust, efficient, and secure databases. Your data is in expert hands, backed up regularly, and always available when you need it most."
+          }
+        ],
+        summary: "You now know how Database Admins keep organizational data secure, accessible, and performing at peak efficiency!"
+      },
+      support: {
+        name: "IT Support",
+        icon: "🎧",
+        slides: [
+          {
+            icon: "👋",
+            title: "What We Do",
+            text: "IT Support is your first line of assistance for all technology issues. We help employees resolve technical problems, set up equipment, and ensure everyone has the tools they need to succeed."
+          },
+          {
+            icon: "⏱️",
+            title: "Why It Matters",
+            text: "When technology fails, productivity stops. We minimize downtime by quickly resolving issues, so you can focus on your work instead of wrestling with tech problems."
+          },
+          {
+            icon: "🛠️",
+            title: "How We Help",
+            text: "From password resets to hardware repairs, we handle it all. We provide remote support, on-site assistance, and proactive maintenance to prevent problems before they occur."
+          },
+          {
+            icon: "📞",
+            title: "Getting Support",
+            text: "Reach us via phone, email, or our ticketing system. We prioritize urgent issues and track every request to ensure nothing falls through the cracks."
+          },
+          {
+            icon: "❤️",
+            title: "Our Promise",
+            text: "We're here to make technology work for you, not against you. Every team member deserves reliable tech support, and we're committed to delivering friendly, effective assistance every time."
+          }
+        ],
+        summary: "You now understand how IT Support keeps everyone productive by quickly resolving technical issues!"
+      }
+    };
+
+    let currentDepartment = null;
+    let currentSlideIndex = 0;
+    let musicPlaying = false;
+
+    function showScreen(screenId) {
+      document.querySelectorAll('.screen').forEach(screen => {
+        screen.classList.remove('active');
+      });
+      document.getElementById(screenId).classList.add('active');
+    }
+
+    function showWelcome() {
+      showScreen('welcomeScreen');
+    }
+
+    function showDepartmentSelection() {
+      showScreen('departmentScreen');
+    }
+
+    function startTour(deptKey) {
+      currentDepartment = departments[deptKey];
+      currentSlideIndex = 0;
+      updateSlide();
+      showScreen('tourScreen');
+
+      // Auto-play music when tour starts
+      if (!musicPlaying) {
+        toggleMusic();
+      }
+    }
+
+    function updateSlide() {
+      const slide = currentDepartment.slides[currentSlideIndex];
+      document.getElementById('slideIcon').textContent = slide.icon;
+      document.getElementById('slideTitle').textContent = slide.title;
+      document.getElementById('slideText').textContent = slide.text;
+      document.getElementById('progress').textContent =
+        `${currentSlideIndex + 1} / ${currentDepartment.slides.length}`;
+
+      document.getElementById('prevBtn').disabled = currentSlideIndex === 0;
+
+      const nextBtn = document.getElementById('nextBtn');
+      if (currentSlideIndex === currentDepartment.slides.length - 1) {
+        nextBtn.textContent = 'Complete! ✓';
+      } else {
+        nextBtn.textContent = 'Next →';
+      }
+    }
+
+    function nextSlide() {
+      if (currentSlideIndex < currentDepartment.slides.length - 1) {
+        currentSlideIndex++;
+        updateSlide();
+      } else {
+        completeTour();
+      }
+    }
+
+    function previousSlide() {
+      if (currentSlideIndex > 0) {
+        currentSlideIndex--;
+        updateSlide();
+      }
+    }
+
+    function exitTour() {
+      if (confirm('Exit this adventure?')) {
+        showDepartmentSelection();
+      }
+    }
+
+    function completeTour() {
+      document.getElementById('completionText').textContent = currentDepartment.summary;
+      showScreen('completionScreen');
+      createConfetti();
+    }
+
+    function createConfetti() {
+      const colors = ['#FFD93D', '#FF6B6B', '#4ECDC4', '#A8E6CF', '#FFB6B9'];
+      for (let i = 0; i < 50; i++) {
+        setTimeout(() => {
+          const confetti = document.createElement('div');
+          confetti.className = 'confetti';
+          confetti.style.left = Math.random() * 100 + '%';
+          confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+          confetti.style.animationDelay = Math.random() * 2 + 's';
+          confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+          document.querySelector('.container').appendChild(confetti);
+          setTimeout(() => confetti.remove(), 5000);
+        }, i * 50);
+      }
+    }
+
+    // Music control
+    function toggleMusic() {
+      const bgMusic = document.getElementById('bgMusic');
+      const musicToggle = document.getElementById('musicToggle');
+
+      if (musicPlaying) {
+        bgMusic.pause();
+        musicToggle.classList.add('muted');
+        musicPlaying = false;
+      } else {
+        bgMusic.play().catch(e => {
+          console.log("Audio play failed:", e);
+        });
+        musicToggle.classList.remove('muted');
+        musicPlaying = true;
+      }
+    }
+
+    // Keyboard navigation
+    document.addEventListener('keydown', (e) => {
+      const tourScreen = document.getElementById('tourScreen');
+      if (tourScreen.classList.contains('active')) {
+        if (e.key === 'ArrowRight' || e.key === 'Enter') {
+          nextSlide();
+        } else if (e.key === 'ArrowLeft') {
+          previousSlide();
+        } else if (e.key === 'Escape') {
+          exitTour();
+        }
+      }
+    });
+  </script>
+</body>
+
+</html>
